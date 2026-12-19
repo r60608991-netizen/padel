@@ -1,0 +1,1679 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>PADEL TOUR — Americano (16P) Round Robin 12 Coppie</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --bg-main: #0f172a;
+            --bg-card: #1e293b;
+            --accent-lime: #84cc16;
+            --accent-sky: #38bdf8;
+        }
+        * {
+            box-sizing: border-box;
+        }
+        body {
+            font-family: 'Inter', system-ui, -apple-system, sans-serif;
+            background-color: var(--bg-main);
+            color: #f8fafc;
+            margin: 0;
+            padding: 0;
+            overflow-x: hidden;
+        }
+        /* Layout ottimizzato esattamente per 1050px su desktop/TV */
+        .app-shell {
+            height: 100vh;
+            max-height: 1050px;
+            display: flex;
+            flex-direction: column;
+        }
+        @media (min-height: 1050px) {
+            .app-shell {
+                height: 1050px;
+            }
+        }
+        /* Scrollbar personalizzata discreta per tab secondari */
+        .custom-scroll::-webkit-scrollbar {
+            width: 8px;
+            height: 8px;
+        }
+        .custom-scroll::-webkit-scrollbar-track {
+            background: #0f172a;
+        }
+        .custom-scroll::-webkit-scrollbar-thumb {
+            background: #334155;
+            border-radius: 999px;
+        }
+        .custom-scroll::-webkit-scrollbar-thumb:hover {
+            background: #475569;
+        }
+        .tabular-nums {
+            font-variant-numeric: tabular-nums;
+        }
+        .glow-lime {
+            box-shadow: 0 0 20px rgba(132, 204, 22, 0.15);
+        }
+        .glow-sky {
+            box-shadow: 0 0 20px rgba(56, 189, 248, 0.15);
+        }
+        .tab-active {
+            background: linear-gradient(135deg, #84cc16 0%, #65a30d 100%);
+            color: #0f172a;
+            font-weight: 800;
+            box-shadow: 0 4px 14px rgba(132, 204, 22, 0.35);
+        }
+        .tab-inactive {
+            background-color: #1e293b;
+            color: #cbd5e1;
+            border: 1px solid #334155;
+        }
+        .tab-inactive:hover {
+            background-color: #334155;
+            color: #ffffff;
+        }
+        input[type="number"]::-webkit-inner-spin-button,
+        input[type="number"]::-webkit-outer-spin-button {
+            opacity: 1;
+        }
+        .rank-row:hover {
+            background-color: rgba(56, 189, 248, 0.12);
+        }
+        /* Ottimizzazione TV 65" (1080p / 4K HDMI da PC) */
+        .tv-cell {
+            font-size: clamp(0.875rem, 1.05vw, 1.35rem);
+            line-height: 1.2;
+        }
+        .tv-team {
+            font-size: clamp(0.95rem, 1.2vw, 1.5rem);
+            letter-spacing: -0.01em;
+        }
+        .tv-pts {
+            font-size: clamp(1.1rem, 1.45vw, 1.85rem);
+        }
+        .tv-court-score {
+            font-size: clamp(0.95rem, 1.25vw, 1.55rem);
+        }
+        .tv-mode .tv-hide {
+            display: none !important;
+        }
+        .tv-mode .app-shell {
+            max-width: 100vw;
+            padding: 0.75rem 1.25rem;
+        }
+        .glass-panel {
+            background: linear-gradient(180deg, rgba(15, 23, 42, 0.96) 0%, rgba(9, 13, 26, 0.98) 100%);
+            border: 1px solid rgba(148, 163, 184, 0.22);
+        }
+        .podium-1 {
+            background: linear-gradient(90deg, rgba(250, 204, 21, 0.18) 0%, rgba(132, 204, 22, 0.08) 55%, transparent 100%);
+            border-left: 4px solid #facc15;
+        }
+        .podium-2 {
+            background: linear-gradient(90deg, rgba(203, 213, 225, 0.14) 0%, transparent 70%);
+            border-left: 4px solid #cbd5e1;
+        }
+        .podium-3 {
+            background: linear-gradient(90deg, rgba(251, 146, 60, 0.14) 0%, transparent 70%);
+            border-left: 4px solid #fb923c;
+        }
+    </style>
+</head>
+<body class="bg-slate-950 text-slate-100 select-none">
+
+    <!-- Contenitore Principale 1050px -->
+    <div id="app" class="app-shell w-full max-w-[1920px] mx-auto px-3 py-2.5 sm:px-5 sm:py-3 gap-2.5">
+
+        <!-- HEADER COMPATTO & KPI LIVE -->
+        <header class="bg-slate-900/95 border border-slate-700/80 rounded-2xl px-4 py-2.5 shadow-xl flex flex-col gap-2 shrink-0">
+            <div class="flex flex-wrap items-center justify-between gap-3">
+                <!-- Titolo Torneo -->
+                <div class="flex items-center gap-3 min-w-0">
+                    <div class="w-11 h-11 rounded-xl bg-gradient-to-br from-lime-400 to-emerald-600 flex items-center justify-center shadow-lg shrink-0">
+                        <svg class="w-7 h-7 text-slate-950" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+                            <circle cx="12" cy="12" r="9"/>
+                            <path d="M5.6 5.6C9.5 9.5 14.5 9.5 18.4 5.6"/>
+                            <path d="M5.6 18.4C9.5 14.5 14.5 14.5 18.4 18.4"/>
+                        </svg>
+                    </div>
+                    <div class="min-w-0">
+                        <div class="flex items-center gap-2">
+                            <span class="px-2 py-0.5 text-[10px] font-black uppercase tracking-wider bg-lime-400/20 text-lime-300 border border-lime-400/40 rounded-md">LIVE TV</span>
+                            <h1 id="header-title" class="text-lg sm:text-xl lg:text-2xl font-black tracking-tight text-white truncate">
+                                PADEL TOUR — Americano (16P) Round Robin 12 Coppie Fisse
+                            </h1>
+                        </div>
+                        <div class="flex flex-wrap items-center gap-x-3 gap-y-0.5 text-xs sm:text-[13px] text-slate-300 font-medium mt-0.5">
+                            <span class="flex items-center gap-1"><strong class="text-sky-400">Data:</strong> <span id="badge-date">24/12/2026</span></span>
+                            <span class="text-slate-600">|</span>
+                            <span class="flex items-center gap-1"><strong class="text-sky-400">Inizio:</strong> <span id="badge-time">19:40</span></span>
+                            <span class="text-slate-600">|</span>
+                            <span class="flex items-center gap-1"><strong class="text-lime-400">Punteggio (E12):</strong> <span id="badge-points">16</span> punti</span>
+                            <span class="text-slate-600">|</span>
+                            <span id="badge-rounds"><strong class="text-white">22</strong> Turni</span>
+                            <span class="text-slate-600">|</span>
+                            <span id="badge-matches"><strong class="text-white">66</strong> Match Totali</span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Contatori Rapidi Live + Fullscreen -->
+                <div class="flex items-center gap-2 shrink-0 flex-wrap">
+                    <!-- Selettori Dinamici Rapidi (Input!E13, E12 + Convalide Elenco Future Procedure) -->
+                    <div class="flex items-center gap-1.5 bg-slate-800/90 border border-slate-700 rounded-xl px-2.5 py-1 flex-wrap">
+                        <div class="flex flex-col">
+                            <label for="header-e13" class="text-[9px] uppercase tracking-wider font-black text-lime-400 leading-none">Coppie (E13)</label>
+                            <select id="header-e13" onchange="changeTournamentConfig(this.value, null)" class="bg-transparent text-white font-black text-sm outline-none cursor-pointer pr-1">
+                                <option class="bg-slate-900" value="6">6 Coppie</option>
+                                <option class="bg-slate-900" value="7">7 Coppie</option>
+                                <option class="bg-slate-900" value="8">8 Coppie</option>
+                                <option class="bg-slate-900" value="9">9 Coppie</option>
+                                <option class="bg-slate-900" value="10">10 Coppie</option>
+                                <option class="bg-slate-900" value="11">11 Coppie</option>
+                                <option class="bg-slate-900" value="12" selected>12 Coppie</option>
+                            </select>
+                        </div>
+                        <div class="h-6 w-px bg-slate-700"></div>
+                        <div class="flex flex-col">
+                            <label for="header-e12" class="text-[9px] uppercase tracking-wider font-black text-sky-400 leading-none">Punti (E12)</label>
+                            <select id="header-e12" onchange="changeTournamentConfig(null, this.value)" class="bg-transparent text-white font-black text-sm outline-none cursor-pointer pr-1">
+                                <option class="bg-slate-900" value="16" selected>16 Punti</option>
+                                <option class="bg-slate-900" value="24">24 Punti</option>
+                                <option class="bg-slate-900" value="32">32 Punti</option>
+                            </select>
+                        </div>
+                        <div class="h-6 w-px bg-slate-700"></div>
+                        <div class="flex flex-col">
+                            <label for="header-e14" class="text-[9px] uppercase tracking-wider font-black text-amber-300 leading-none">Fase (E14)</label>
+                            <select id="header-e14" onchange="updateValidationList('phase', this.value)" class="bg-transparent text-white font-black text-sm outline-none cursor-pointer pr-1">
+                                <option class="bg-slate-900" value="RR" selected>Round Robin</option>
+                                <option class="bg-slate-900" value="SF">Semifinali</option>
+                                <option class="bg-slate-900" value="F">Finale</option>
+                                <option class="bg-slate-900" value="CLOSED">Chiuso</option>
+                            </select>
+                        </div>
+                        <div class="h-6 w-px bg-slate-700"></div>
+                        <div class="flex flex-col">
+                            <label for="header-e15" class="text-[9px] uppercase tracking-wider font-black text-purple-300 leading-none">Campi (E15)</label>
+                            <select id="header-e15" onchange="updateValidationList('courts', this.value)" class="bg-transparent text-white font-black text-sm outline-none cursor-pointer pr-1">
+                                <option class="bg-slate-900" value="2">2 Campi</option>
+                                <option class="bg-slate-900" value="3" selected>3 Campi</option>
+                                <option class="bg-slate-900" value="4">4 Campi</option>
+                                <option class="bg-slate-900" value="6">6 Campi</option>
+                            </select>
+                        </div>
+                        <div class="h-6 w-px bg-slate-700"></div>
+                        <div class="flex flex-col">
+                            <label for="header-e16" class="text-[9px] uppercase tracking-wider font-black text-emerald-300 leading-none">Regola (E16)</label>
+                            <select id="header-e16" onchange="updateValidationList('tieRule', this.value)" class="bg-transparent text-white font-black text-sm outline-none cursor-pointer pr-1">
+                                <option class="bg-slate-900" value="STD_5" selected>5 Criteri + SD/Moneta</option>
+                                <option class="bg-slate-900" value="PROC_A">Procedura A (Ris.)</option>
+                                <option class="bg-slate-900" value="PROC_B">Procedura B (Ris.)</option>
+                            </select>
+                        </div>
+                        <div class="h-6 w-px bg-slate-700"></div>
+                        <div class="flex flex-col">
+                            <label for="header-e17" class="text-[9px] uppercase tracking-wider font-black text-rose-300 leading-none">Stato (E17)</label>
+                            <select id="header-e17" onchange="updateValidationList('dataStatus', this.value)" class="bg-transparent text-white font-black text-sm outline-none cursor-pointer pr-1">
+                                <option class="bg-slate-900" value="DRAFT" selected>Bozza</option>
+                                <option class="bg-slate-900" value="VERIFIED">Verificato</option>
+                                <option class="bg-slate-900" value="LOCKED">Bloccato</option>
+                            </select>
+                        </div>
+                    </div>
+
+                    <div class="bg-slate-800 border border-slate-700 rounded-xl px-3 py-1.5 text-center min-w-[88px]">
+                        <div class="text-[10px] uppercase tracking-wider font-bold text-slate-400">Turni</div>
+                        <div id="kpi-rounds" class="text-base sm:text-lg font-black text-lime-400 tabular-nums leading-tight">0 / 22</div>
+                    </div>
+                    <div class="bg-slate-800 border border-slate-700 rounded-xl px-3 py-1.5 text-center min-w-[88px]">
+                        <div class="text-[10px] uppercase tracking-wider font-bold text-slate-400">Match</div>
+                        <div id="kpi-matches" class="text-base sm:text-lg font-black text-sky-400 tabular-nums leading-tight">0 / 66</div>
+                    </div>
+                    <div class="bg-slate-800 border border-slate-700 rounded-xl px-3 py-1.5 text-center min-w-[78px]">
+                        <div class="text-[10px] uppercase tracking-wider font-bold text-slate-400">Attuale</div>
+                        <div id="kpi-current-round" class="text-base sm:text-lg font-black text-amber-400 tabular-nums leading-tight">T 1</div>
+                    </div>
+                    <div class="bg-slate-950/90 border border-slate-700 rounded-xl px-3 py-1.5 text-center min-w-[92px]">
+                        <div class="text-[9px] uppercase tracking-widest font-bold text-slate-400">Ora Live</div>
+                        <div id="kpi-clock" class="text-base sm:text-lg font-black text-white tabular-nums leading-tight">--:--:--</div>
+                    </div>
+                    <button id="btn-tv-mode" onclick="toggleTvMode()" title="Modalità Pulita TV 65&quot; (T)" class="bg-lime-400 hover:bg-lime-300 text-slate-950 font-black text-xs sm:text-sm px-3 py-2.5 rounded-xl flex items-center gap-1.5 shadow-lg transition cursor-pointer">
+                        <span>📡</span>
+                        <span class="hidden xl:inline">TV Clean</span>
+                    </button>
+                    <button id="btn-fullscreen" onclick="toggleFullscreen()" title="Schermo Intero (F)" class="bg-sky-500 hover:bg-sky-400 text-slate-950 font-extrabold text-xs sm:text-sm px-3 py-2.5 rounded-xl flex items-center gap-1.5 shadow-lg transition cursor-pointer">
+                        <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
+                            <path d="M8 3H5a2 2 0 0 0-2 2v3m18 0V5a2 2 0 0 0-2-2h-3m0 18h3a2 2 0 0 0 2-2v-3M3 16v3a2 2 0 0 0 2 2h3"/>
+                        </svg>
+                        <span class="hidden xl:inline">Full</span>
+                    </button>
+                </div>
+            </div>
+
+            <!-- Barra Navigazione a Tab Compatta + Progresso -->
+            <div class="flex flex-wrap items-center justify-between gap-2 pt-1.5 border-t border-slate-800">
+                <nav class="flex items-center gap-1.5 flex-wrap">
+                    <button onclick="switchTab('dashboard')" id="tab-dashboard" class="tab-active px-3.5 py-1.5 rounded-xl text-xs sm:text-sm transition cursor-pointer flex items-center gap-1.5">
+                        <span>📺</span> Dashboard TV
+                    </button>
+                    <button onclick="switchTab('classifica')" id="tab-classifica" class="tab-inactive px-3.5 py-1.5 rounded-xl text-xs sm:text-sm transition cursor-pointer flex items-center gap-1.5">
+                        <span>🏆</span> Classifica Estesa
+                    </button>
+                    <button onclick="switchTab('risultati')" id="tab-risultati" class="tab-inactive px-3.5 py-1.5 rounded-xl text-xs sm:text-sm transition cursor-pointer flex items-center gap-1.5">
+                        <span>🎾</span> Input Risultati
+                    </button>
+                    <button onclick="switchTab('input')" id="tab-input" class="tab-inactive px-3.5 py-1.5 rounded-xl text-xs sm:text-sm transition cursor-pointer flex items-center gap-1.5">
+                        <span>⚙️</span> Input Dati & Coppie
+                    </button>
+                    <button onclick="switchTab('finali')" id="tab-finali" class="tab-inactive px-3.5 py-1.5 rounded-xl text-xs sm:text-sm transition cursor-pointer flex items-center gap-1.5">
+                        <span>🥇</span> Semifinali & Finale
+                    </button>
+                </nav>
+
+                <div class="flex items-center gap-1.5 flex-wrap">
+                    <span id="sync-status" class="px-2.5 py-1 rounded-lg text-[11px] font-bold bg-emerald-500/15 text-emerald-300 border border-emerald-500/30">
+                        ● Sync PC/TV Attivo
+                    </span>
+                    <button onclick="exportTournamentJson()" class="px-2.5 py-1.5 rounded-xl text-xs font-bold bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-600 transition cursor-pointer" title="Esporta backup JSON">
+                        ⬇ Esporta
+                    </button>
+                    <label class="px-2.5 py-1.5 rounded-xl text-xs font-bold bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-600 transition cursor-pointer" title="Importa backup JSON">
+                        ⬆ Importa
+                        <input type="file" accept=".json,application/json" onchange="importTournamentJson(event)" class="hidden">
+                    </label>
+                    <button onclick="simulateDemo()" class="px-3 py-1.5 rounded-xl text-xs font-bold bg-indigo-600/90 hover:bg-indigo-500 text-white border border-indigo-400/30 transition cursor-pointer">
+                        ⚡ Simula Dati Demo
+                    </button>
+                    <button onclick="confirmReset()" class="px-3 py-1.5 rounded-xl text-xs font-bold bg-rose-600/80 hover:bg-rose-500 text-white border border-rose-400/30 transition cursor-pointer">
+                        ↺ Azzera Risultati
+                    </button>
+                </div>
+            </div>
+        </header>
+
+        <!-- Barra di Avanzamento Torneo -->
+        <div class="bg-slate-900 border border-slate-800 rounded-xl px-4 py-1.5 flex items-center gap-3 shrink-0">
+            <span id="progress-label" class="text-xs font-bold text-slate-300 whitespace-nowrap tabular-nums">
+                0 / 66 match — Torneo in attesa dei risultati
+            </span>
+            <div class="flex-1 h-2.5 bg-slate-800 rounded-full overflow-hidden border border-slate-700/60">
+                <div id="progress-bar" class="h-full bg-gradient-to-r from-sky-400 via-lime-400 to-emerald-400 transition-all duration-500" style="width: 0%;"></div>
+            </div>
+            <span id="progress-pct" class="text-xs font-black text-lime-400 w-10 text-right tabular-nums">0%</span>
+        </div>
+
+        <!-- AREA CONTENUTO DINAMICO -->
+        <main class="flex-1 min-h-0 overflow-hidden">
+
+            <!-- 1. VISTA PRINCIPALE: DASHBOARD TV (65% Classifica | 35% Live Match) -->
+            <section id="view-dashboard" class="h-full grid grid-cols-1 lg:grid-cols-12 gap-3">
+                
+                <!-- Colonna Sinistra (65% -> 8/12): Tabella Classifica 12 righe ben distanziate -->
+                <div class="lg:col-span-8 bg-slate-900 border border-slate-700/80 rounded-2xl p-3 flex flex-col min-h-0 shadow-xl">
+                    <div class="flex items-center justify-between mb-2 shrink-0">
+                        <div class="flex items-center gap-2">
+                            <span class="w-2.5 h-6 bg-lime-400 rounded-full"></span>
+                            <h2 class="text-base sm:text-lg font-black uppercase tracking-wide text-white">Classifica Generale Live</h2>
+                        </div>
+                        <span class="text-xs font-semibold text-slate-400">1. Pti (3/1/0) → 2. PV → 3. Meno PP → 4. SD → 5. MONETA</span>
+                    </div>
+
+                    <div class="flex-1 min-h-0 overflow-auto custom-scroll">
+                        <table class="w-full border-collapse text-left">
+                            <thead class="sticky top-0 bg-slate-800/95 text-slate-300 text-[11px] uppercase tracking-wider font-extrabold z-10">
+                                <tr>
+                                    <th class="py-2 px-2 rounded-l-lg text-center w-12">Pos</th>
+                                    <th class="py-2 px-2.5">Coppia</th>
+                                    <th class="py-2 px-2 text-center text-lime-400">Pti</th>
+                                    <th class="py-2 px-1.5 text-center">PV</th>
+                                    <th class="py-2 px-1.5 text-center">PP</th>
+                                    <th class="py-2 px-2 text-center text-sky-400">Quoz.</th>
+                                    <th class="py-2 px-1.5 text-center" title="Partite Giocate / Da Giocare">G / DG</th>
+                                    <th class="py-2 px-1.5 text-center text-emerald-400">V</th>
+                                    <th class="py-2 px-1.5 text-center text-amber-300">N</th>
+                                    <th class="py-2 px-1.5 text-center text-rose-400">P</th>
+                                    <th class="py-2 px-2 rounded-r-lg text-center" title="Riposi Goduti / Da Godere">Rip.</th>
+                                </tr>
+                            </thead>
+                            <tbody id="tv-standings-body" class="divide-y divide-slate-800/80 text-sm font-semibold">
+                                <!-- Generato via JS -->
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+
+                <!-- Colonna Destra (35% -> 4/12): In Campo Adesso, Prossimo Turno, Riposano, Mini Grafico -->
+                <div class="lg:col-span-4 flex flex-col gap-2.5 min-h-0 overflow-y-auto custom-scroll pr-0.5">
+                    
+                    <!-- Card: Attualmente in Campo -->
+                    <div class="bg-slate-900 border-2 border-lime-500/50 rounded-2xl p-3 glow-lime shrink-0">
+                        <div class="flex items-center justify-between mb-2">
+                            <div class="flex items-center gap-2">
+                                <span class="relative flex h-3 w-3">
+                                    <span class="animate-ping absolute inline-flex h-full w-full rounded-full bg-lime-400 opacity-75"></span>
+                                    <span class="relative inline-flex rounded-full h-3 w-3 bg-lime-500"></span>
+                                </span>
+                                <h3 id="live-round-title" class="text-sm sm:text-base font-black uppercase text-lime-400 tracking-wide">
+                                    In Campo Adesso (Turno 1)
+                                </h3>
+                            </div>
+                            <button onclick="switchTab('risultati')" class="text-[11px] font-bold bg-lime-400/20 hover:bg-lime-400/30 text-lime-300 px-2.5 py-1 rounded-lg border border-lime-400/30 transition cursor-pointer">
+                                Inserisci →
+                            </button>
+                        </div>
+                        <div id="live-courts-container" class="flex flex-col gap-1.5">
+                            <!-- Campo 1, 2, 3 generati via JS -->
+                        </div>
+                        <!-- Coppie in Riposo Turno Attuale -->
+                        <div class="mt-2 pt-2 border-t border-slate-800">
+                            <div class="text-[10px] font-black uppercase tracking-wider text-amber-400 mb-1">In Riposo questo Turno</div>
+                            <div id="live-resting-container" class="flex flex-wrap gap-1">
+                                <!-- Generato via JS -->
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Card: Prossimo Turno -->
+                    <div class="bg-slate-900 border border-sky-500/40 rounded-2xl p-3 glow-sky shrink-0">
+                        <div class="flex items-center justify-between mb-1.5">
+                            <h3 id="next-round-title" class="text-xs sm:text-sm font-black uppercase text-sky-400 tracking-wide">
+                                Prossimo Turno (Turno 2)
+                            </h3>
+                            <span class="text-[10px] font-bold uppercase text-slate-400">Preparazione</span>
+                        </div>
+                        <div id="next-courts-container" class="flex flex-col gap-1">
+                            <!-- Generato via JS -->
+                        </div>
+                    </div>
+
+                    <!-- Card: Riepilogo / Grafico a Barre Punti Vinti -->
+                    <div class="bg-slate-900 border border-slate-700/80 rounded-2xl p-3 flex-1 min-h-[150px] flex flex-col">
+                        <div class="flex items-center justify-between mb-2">
+                            <h3 class="text-xs sm:text-sm font-black uppercase text-slate-200 tracking-wide">Top Punteggio (Punti Vinti)</h3>
+                            <span class="text-[10px] font-semibold text-slate-400">Live</span>
+                        </div>
+                        <div id="mini-bar-chart" class="flex-1 flex flex-col justify-center gap-1.5">
+                            <!-- Generato via JS -->
+                        </div>
+                    </div>
+
+                </div>
+            </section>
+
+            <!-- 2. VISTA: CLASSIFICA ESTESA -->
+            <section id="view-classifica" class="hidden h-full bg-slate-900 border border-slate-700/80 rounded-2xl p-4 flex flex-col min-h-0 shadow-xl">
+                <div class="flex flex-wrap items-center justify-between gap-2 mb-3 shrink-0">
+                    <div>
+                        <h2 class="text-xl font-black text-white uppercase tracking-tight">Classifica Estesa — Foglio Classifica</h2>
+                        <p class="text-xs text-slate-400">Statistiche complete per tutte le coppie fisse del torneo Round Robin.</p>
+                    </div>
+                </div>
+                <div class="flex-1 min-h-0 overflow-auto custom-scroll">
+                    <table class="w-full border-collapse text-left">
+                        <thead class="sticky top-0 bg-slate-800 text-slate-200 text-xs uppercase tracking-wider font-extrabold z-10">
+                            <tr>
+                                <th class="py-3 px-2.5 text-center">Pos</th>
+                                <th class="py-3 px-3">Coppia</th>
+                                <th class="py-3 px-2 text-center text-lime-400">Punteggio</th>
+                                <th class="py-3 px-2 text-center">Punti Vinti</th>
+                                <th class="py-3 px-2 text-center">Punti Persi</th>
+                                <th class="py-3 px-2 text-center text-sky-400">Quoziente</th>
+                                <th class="py-3 px-2 text-center">Tot. Partite</th>
+                                <th class="py-3 px-2 text-center">Giocate</th>
+                                <th class="py-3 px-2 text-center">Da Giocare</th>
+                                <th class="py-3 px-2 text-center text-emerald-400">Vinte</th>
+                                <th class="py-3 px-2 text-center text-amber-300">Pari</th>
+                                <th class="py-3 px-2 text-center text-rose-400">Perse</th>
+                                <th class="py-3 px-2 text-center">Riposi Goduti</th>
+                                <th class="py-3 px-2 text-center">Riposi Da Godere</th>
+                            </tr>
+                        </thead>
+                        <tbody id="full-standings-body" class="divide-y divide-slate-800 text-sm font-semibold">
+                            <!-- Generato via JS -->
+                        </tbody>
+                    </table>
+                </div>
+            </section>
+
+            <!-- 3. VISTA: INPUT RISULTATI (Solo Casa -> Ospite Auto-Calcolato) -->
+            <section id="view-risultati" class="hidden h-full bg-slate-900 border border-slate-700/80 rounded-2xl p-4 flex flex-col min-h-0 shadow-xl">
+                <div class="flex flex-wrap items-center justify-between gap-3 mb-3 shrink-0">
+                    <div>
+                        <h2 class="text-xl font-black text-white uppercase tracking-tight">Input Risultati — Foglio InputRisultati</h2>
+                        <p class="text-xs text-slate-400">Inserisci <strong class="text-lime-400">solo i punti della coppia in casa</strong>: i punti ospite vengono calcolati in automatico come <strong class="text-sky-400">Punteggio (E12) − Casa</strong>.</p>
+                    </div>
+                    <div class="flex items-center gap-2">
+                        <label class="text-xs font-bold text-slate-300 uppercase">Filtra Turno:</label>
+                        <select id="round-filter" onchange="renderResultsTab()" class="bg-slate-800 border border-slate-600 text-white text-sm font-bold rounded-xl px-3 py-1.5 outline-none focus:border-lime-400">
+                            <option value="all">Tutti i Turni</option>
+                        </select>
+                        <button onclick="jumpToCurrentRound()" class="px-3 py-1.5 rounded-xl bg-sky-500 hover:bg-sky-400 text-slate-950 font-extrabold text-xs cursor-pointer">
+                            Vai al Turno Attuale
+                        </button>
+                    </div>
+                </div>
+                <div id="results-list-container" class="flex-1 min-h-0 overflow-y-auto custom-scroll grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-3 pr-1">
+                    <!-- Card Turni generate via JS -->
+                </div>
+            </section>
+
+            <!-- 4. VISTA: INPUT DATI & COPPIE -->
+            <section id="view-input" class="hidden h-full bg-slate-900 border border-slate-700/80 rounded-2xl p-4 flex flex-col min-h-0 shadow-xl">
+                <div class="flex flex-wrap items-center justify-between gap-2 mb-3 shrink-0">
+                    <div>
+                        <h2 class="text-xl font-black text-white uppercase tracking-tight">Configurazione Torneo & Coppie — Foglio Input</h2>
+                        <p class="text-xs text-slate-400">Modifica i dettagli del torneo o i nomi delle 12 coppie fisse. Le modifiche sono salvate automaticamente.</p>
+                    </div>
+                    <button onclick="saveInputSettings()" class="px-4 py-2 rounded-xl bg-lime-500 hover:bg-lime-400 text-slate-950 font-black text-sm shadow-lg cursor-pointer">
+                        💾 Salva Modifiche
+                    </button>
+                </div>
+
+                <div class="flex-1 min-h-0 overflow-y-auto custom-scroll grid grid-cols-1 lg:grid-cols-12 gap-4 pr-1">
+                    <!-- Dati Generali Torneo -->
+                    <div class="lg:col-span-4 bg-slate-800/70 border border-slate-700 rounded-2xl p-4 flex flex-col gap-3 h-fit">
+                        <h3 class="text-sm font-black uppercase text-sky-400 tracking-wider">Dati Generali</h3>
+                        <div>
+                            <label class="block text-xs font-bold text-slate-300 mb-1">Nome Torneo</label>
+                            <input id="input-name" type="text" class="w-full bg-slate-900 border border-slate-600 rounded-xl px-3 py-2 text-sm text-white font-semibold focus:border-lime-400 outline-none">
+                        </div>
+                        <div class="grid grid-cols-2 gap-3">
+                            <div>
+                                <label class="block text-xs font-bold text-slate-300 mb-1">Data Torneo</label>
+                                <input id="input-date" type="text" class="w-full bg-slate-900 border border-slate-600 rounded-xl px-3 py-2 text-sm text-white font-semibold focus:border-lime-400 outline-none">
+                            </div>
+                            <div>
+                                <label class="block text-xs font-bold text-slate-300 mb-1">Ora Inizio</label>
+                                <input id="input-time" type="text" class="w-full bg-slate-900 border border-slate-600 rounded-xl px-3 py-2 text-sm text-white font-semibold focus:border-lime-400 outline-none">
+                            </div>
+                        </div>
+                        <div class="grid grid-cols-2 gap-3">
+                            <div>
+                                <label class="block text-xs font-bold text-slate-300 mb-1">Punteggio Competizione (E12)</label>
+                                <select id="input-maxpoints" onchange="changeTournamentConfig(null, this.value)" class="w-full bg-slate-900 border border-sky-500/60 rounded-xl px-3 py-2 text-sm text-sky-300 font-black focus:border-lime-400 outline-none cursor-pointer">
+                                    <option value="16">16 Punti</option>
+                                    <option value="24">24 Punti</option>
+                                    <option value="32">32 Punti</option>
+                                </select>
+                            </div>
+                            <div>
+                                <label class="block text-xs font-bold text-slate-300 mb-1">Numero Coppie (E13)</label>
+                                <select id="input-numteams" onchange="changeTournamentConfig(this.value, null)" class="w-full bg-slate-900 border border-lime-500/60 rounded-xl px-3 py-2 text-sm text-lime-300 font-black focus:border-lime-400 outline-none cursor-pointer">
+                                    <option value="6">6 Coppie (12 giocatori)</option>
+                                    <option value="7">7 Coppie (14 giocatori)</option>
+                                    <option value="8">8 Coppie (16 giocatori)</option>
+                                    <option value="9">9 Coppie (18 giocatori)</option>
+                                    <option value="10">10 Coppie (20 giocatori)</option>
+                                    <option value="11">11 Coppie (22 giocatori)</option>
+                                    <option value="12">12 Coppie (24 giocatori)</option>
+                                </select>
+                            </div>
+                        </div>
+                        <p class="text-[11px] text-slate-400 bg-slate-900/60 border border-slate-700/60 rounded-xl p-2.5 leading-relaxed">
+                            💡 Cambiando <strong class="text-lime-400">Coppie (E13)</strong> o <strong class="text-sky-400">Punti (E12)</strong> vengono rigenerati automaticamente il calendario Round Robin e il calcolo automatico del punteggio ospite.
+                        </p>
+                    </div>
+
+                    <!-- Modifica 12 Coppie -->
+                    <div class="lg:col-span-8 bg-slate-800/70 border border-slate-700 rounded-2xl p-4">
+                        <div class="flex items-center justify-between mb-3">
+                            <h3 class="text-sm font-black uppercase text-lime-400 tracking-wider">Elenco Coppie Fisse (Active: <span id="active-teams-count">12</span> / 12)</h3>
+                            <span class="text-[11px] font-semibold text-slate-400">Le coppie oltre E13 restano salvate ma inattive</span>
+                        </div>
+                        <div id="teams-editor-grid" class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+                            <!-- Generato via JS -->
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- 5. VISTA: SEMIFINALI & FINALE -->
+            <section id="view-finali" class="hidden h-full bg-slate-900 border border-slate-700/80 rounded-2xl p-4 flex flex-col min-h-0 shadow-xl">
+                <div class="flex flex-wrap items-center justify-between gap-2 mb-3 shrink-0">
+                    <div>
+                        <h2 class="text-xl font-black text-white uppercase tracking-tight">Fase Finale — Semifinali & Finale</h2>
+                        <p class="text-xs text-slate-400">
+                            Top 4 (1° vs 4°, 2° vs 3°) • Set singolo a <strong class="text-lime-400">6 game</strong> (su 6-6 tie-break a 7, max <strong class="text-sky-400">7</strong>).
+                            <span id="finals-lock-banner" class="ml-2 inline-flex items-center px-2 py-0.5 rounded bg-amber-500/20 text-amber-300 border border-amber-500/40 font-bold">
+                                Qualifica in corso: nomi semifinaliste nascosti
+                            </span>
+                        </p>
+                    </div>
+                    <div class="flex items-center gap-2 flex-wrap">
+                        <button onclick="setPhaseClosedAndSync()" class="px-3.5 py-2 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-black text-xs sm:text-sm cursor-pointer">
+                            🔒 Chiudi Qualifica & Aggiorna Top 4
+                        </button>
+                        <button onclick="syncFinalistsFromStandings()" class="px-3.5 py-2 rounded-xl bg-sky-500 hover:bg-sky-400 text-slate-950 font-black text-xs sm:text-sm cursor-pointer">
+                            ↻ Aggiorna Top 4 da Classifica
+                        </button>
+                        <button onclick="resetFinals()" class="px-3 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-600 font-bold text-xs sm:text-sm cursor-pointer">
+                            ↺ Azzera Finali
+                        </button>
+                    </div>
+                </div>
+
+                <div class="flex-1 min-h-0 overflow-y-auto custom-scroll grid grid-cols-1 lg:grid-cols-12 gap-4 pr-1">
+                    <!-- Semifinali -->
+                    <div class="lg:col-span-7 flex flex-col gap-3">
+                        <div class="bg-slate-800/70 border border-sky-500/40 rounded-2xl p-4">
+                            <div class="flex items-center justify-between mb-3">
+                                <h3 class="text-sm font-black uppercase text-sky-400 tracking-wider">Semifinale A — 1° vs 4°</h3>
+                                <span id="sf1-status" class="text-[11px] font-bold text-slate-400">Campo 1 • Max 7</span>
+                            </div>
+                            <div class="flex items-center gap-2">
+                                <span id="sf1-a-name" class="flex-1 text-base font-black text-white uppercase truncate text-right">-</span>
+                                <input id="sf1-a-score" type="number" min="0" max="7" onchange="updateFinalMatch('sf1', 'a', this.value)"
+                                    class="w-16 h-11 text-center bg-slate-900 border-2 border-lime-400/70 rounded-xl text-lg font-black text-lime-400 tabular-nums outline-none">
+                                <span class="text-slate-500 font-black">:</span>
+                                <input id="sf1-b-score" type="number" min="0" max="7" onchange="updateFinalMatch('sf1', 'b', this.value)"
+                                    class="w-16 h-11 text-center bg-slate-900 border-2 border-sky-400/70 rounded-xl text-lg font-black text-sky-400 tabular-nums outline-none">
+                                <span id="sf1-b-name" class="flex-1 text-base font-black text-white uppercase truncate text-left">-</span>
+                            </div>
+                        </div>
+
+                        <div class="bg-slate-800/70 border border-sky-500/40 rounded-2xl p-4">
+                            <div class="flex items-center justify-between mb-3">
+                                <h3 class="text-sm font-black uppercase text-sky-400 tracking-wider">Semifinale B — 2° vs 3°</h3>
+                                <span id="sf2-status" class="text-[11px] font-bold text-slate-400">Campo 2 • Max 7</span>
+                            </div>
+                            <div class="flex items-center gap-2">
+                                <span id="sf2-a-name" class="flex-1 text-base font-black text-white uppercase truncate text-right">-</span>
+                                <input id="sf2-a-score" type="number" min="0" max="7" onchange="updateFinalMatch('sf2', 'a', this.value)"
+                                    class="w-16 h-11 text-center bg-slate-900 border-2 border-lime-400/70 rounded-xl text-lg font-black text-lime-400 tabular-nums outline-none">
+                                <span class="text-slate-500 font-black">:</span>
+                                <input id="sf2-b-score" type="number" min="0" max="7" onchange="updateFinalMatch('sf2', 'b', this.value)"
+                                    class="w-16 h-11 text-center bg-slate-900 border-2 border-sky-400/70 rounded-xl text-lg font-black text-sky-400 tabular-nums outline-none">
+                                <span id="sf2-b-name" class="flex-1 text-base font-black text-white uppercase truncate text-left">-</span>
+                            </div>
+                        </div>
+
+                        <!-- Finale 3°/4° Posto -->
+                        <div class="bg-slate-800/50 border border-slate-700 rounded-2xl p-4">
+                            <div class="flex items-center justify-between mb-3">
+                                <h3 class="text-sm font-black uppercase text-orange-300 tracking-wider">Finale 3° / 4° Posto</h3>
+                                <span id="f3-status" class="text-[11px] font-bold text-slate-400">Perdenti Semifinali • Max 7</span>
+                            </div>
+                            <div class="flex items-center gap-2">
+                                <span id="f3-a-name" class="flex-1 text-base font-black text-slate-200 uppercase truncate text-right">-</span>
+                                <input id="f3-a-score" type="number" min="0" max="7" onchange="updateFinalMatch('f3', 'a', this.value)"
+                                    class="w-16 h-11 text-center bg-slate-900 border border-slate-600 rounded-xl text-lg font-black text-white tabular-nums outline-none">
+                                <span class="text-slate-500 font-black">:</span>
+                                <input id="f3-b-score" type="number" min="0" max="7" onchange="updateFinalMatch('f3', 'b', this.value)"
+                                    class="w-16 h-11 text-center bg-slate-900 border border-slate-600 rounded-xl text-lg font-black text-white tabular-nums outline-none">
+                                <span id="f3-b-name" class="flex-1 text-base font-black text-slate-200 uppercase truncate text-left">-</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Finalissima -->
+                    <div class="lg:col-span-5 flex flex-col gap-3">
+                        <div class="bg-gradient-to-br from-amber-500/15 via-slate-800/80 to-lime-500/15 border-2 border-amber-400/60 rounded-2xl p-5 flex-1 flex flex-col justify-between">
+                            <div>
+                                <div class="flex items-center justify-between mb-4">
+                                    <span class="px-2.5 py-1 rounded-lg bg-amber-400 text-slate-950 font-black text-xs uppercase">🏆 Finalissima</span>
+                                    <span id="f1-status" class="text-xs font-bold text-amber-200">Set a 6 • TB 7</span>
+                                </div>
+                                <div class="flex flex-col gap-3">
+                                    <div class="flex items-center justify-between gap-2 bg-slate-900/90 border border-slate-700 rounded-xl p-3">
+                                        <span id="f1-a-name" class="text-base font-black text-white uppercase truncate">Vincenti SF A</span>
+                                        <input id="f1-a-score" type="number" min="0" max="7" onchange="updateFinalMatch('f1', 'a', this.value)"
+                                            class="w-16 h-11 text-center bg-slate-800 border-2 border-amber-400 rounded-xl text-xl font-black text-amber-300 tabular-nums outline-none">
+                                    </div>
+                                    <div class="flex items-center justify-between gap-2 bg-slate-900/90 border border-slate-700 rounded-xl p-3">
+                                        <span id="f1-b-name" class="text-base font-black text-white uppercase truncate">Vincenti SF B</span>
+                                        <input id="f1-b-score" type="number" min="0" max="7" onchange="updateFinalMatch('f1', 'b', this.value)"
+                                            class="w-16 h-11 text-center bg-slate-800 border-2 border-amber-400 rounded-xl text-xl font-black text-amber-300 tabular-nums outline-none">
+                                    </div>
+                                </div>
+                            </div>
+
+                            <div class="mt-5 pt-4 border-t border-slate-700/80 text-center">
+                                <div class="text-[11px] font-black uppercase tracking-widest text-lime-400">Campioni del Torneo</div>
+                                <div id="champion-name" class="text-2xl font-black text-white uppercase mt-1">Da assegnare</div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+        </main>
+    </div>
+
+    <!-- Modale / Messaggio Toast -->
+    <div id="toast" class="fixed bottom-5 right-5 z-50 hidden bg-slate-800 border-2 border-lime-400 text-white px-5 py-3 rounded-2xl shadow-2xl text-sm font-bold flex items-center gap-2">
+        <span id="toast-icon">✅</span>
+        <span id="toast-msg">Salvato!</span>
+    </div>
+
+    <div id="confirm-modal" class="fixed inset-0 z-50 hidden bg-slate-950/80 backdrop-blur-sm flex items-center justify-center p-4">
+        <div class="bg-slate-900 border border-slate-700 rounded-2xl p-6 max-w-sm w-full shadow-2xl">
+            <h3 class="text-lg font-black text-white mb-2">Azzera tutti i risultati?</h3>
+            <p class="text-sm text-slate-300 mb-5">Questa operazione cancellerà tutti i punteggi inseriti riportando la classifica a zero. I nomi delle coppie resteranno invariati.</p>
+            <div class="flex justify-end gap-2">
+                <button onclick="closeConfirmModal()" class="px-4 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 font-bold text-sm cursor-pointer">Annulla</button>
+                <button onclick="executeReset()" class="px-4 py-2 rounded-xl bg-rose-600 hover:bg-rose-500 text-white font-black text-sm cursor-pointer">Conferma Azzera</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const STORAGE_KEY = 'padel_tour_dynamic_e12_e13_v3';
+
+        const DEFAULT_SETTINGS = {
+            name: 'TORNEO Americano (16P) ROUND ROBIN 12 COPPIE Fisse',
+            customName: '',
+            date: '24/12/2026',
+            time: '19:40',
+            maxPoints: 16,        // Input!E12
+            numTeams: 12,          // Input!E13
+            phase: 'RR',           // Input!E14 (convalida elenco)
+            courts: 3,             // Input!E15 (convalida elenco)
+            tieRule: 'STD_5',      // Input!E16 (convalida elenco)
+            dataStatus: 'DRAFT'    // Input!E17 (convalida elenco)
+        };
+
+        const DEFAULT_TEAMS = [
+            { id: 1, name: 'zagor & cico' },
+            { id: 2, name: 'tex & carson' },
+            { id: 3, name: 'kit & zorro' },
+            { id: 4, name: 'maschera & mandrake' },
+            { id: 5, name: 'cicciolina & vartan' },
+            { id: 6, name: 'playboy & le ore' },
+            { id: 7, name: 'Coppia 7' },
+            { id: 8, name: 'Coppia 8' },
+            { id: 9, name: 'Coppia 9' },
+            { id: 10, name: 'Coppia 10' },
+            { id: 11, name: 'Coppia 11' },
+            { id: 12, name: 'Coppia 12' }
+        ];
+
+        function generateSchedule(numTeams) {
+            const n = Math.max(6, Math.min(12, Number(numTeams) || 12));
+            const isOdd = n % 2 === 1;
+            const totalSlots = isOdd ? n + 1 : n;
+            const totalRounds = totalSlots - 1;
+            const matchesPerRound = Math.floor(n / 2);
+
+            const circle = [];
+            for (let i = 1; i <= n; i++) circle.push(i);
+            if (isOdd) circle.push(null);
+
+            const allMatches = [];
+            const roundByes = {};
+
+            for (let r = 1; r <= totalRounds; r++) {
+                const half = totalSlots / 2;
+                let courtIdx = 1;
+                roundByes[r] = [];
+
+                for (let i = 0; i < half; i++) {
+                    const tA = circle[i];
+                    const tB = circle[totalSlots - 1 - i];
+                    if (tA === null) {
+                        roundByes[r].push(tB);
+                    } else if (tB === null) {
+                        roundByes[r].push(tA);
+                    } else {
+                        allMatches.push({
+                            id: `N${n}-T${r}-C${courtIdx}`,
+                            round: r,
+                            court: courtIdx,
+                            teamA: tA,
+                            teamB: tB,
+                            scoreA: null,
+                            scoreB: null
+                        });
+                        courtIdx++;
+                    }
+                }
+
+                const last = circle.pop();
+                circle.splice(1, 0, last);
+            }
+
+            return { matches: allMatches, totalRounds, matchesPerRound, roundByes };
+        }
+
+        function buildDynamicTitle(maxPoints, numTeams) {
+            return `TORNEO Americano (${maxPoints}P) ROUND ROBIN ${numTeams} COPPIE Fisse`;
+        }
+
+        let initialSchedule = generateSchedule(DEFAULT_SETTINGS.numTeams);
+        let state = {
+            settings: { ...DEFAULT_SETTINGS },
+            teams: JSON.parse(JSON.stringify(DEFAULT_TEAMS)),
+            matches: initialSchedule.matches,
+            totalRounds: initialSchedule.totalRounds,
+            matchesPerRound: initialSchedule.matchesPerRound,
+            roundByes: initialSchedule.roundByes
+        };
+
+        function loadState() {
+            try {
+                const raw = localStorage.getItem(STORAGE_KEY);
+                if (raw) {
+                    const parsed = JSON.parse(raw);
+                    if (parsed.settings && parsed.teams && parsed.matches) {
+                        state = parsed;
+                        if (!state.totalRounds || !state.roundByes) {
+                            const sched = generateSchedule(state.settings.numTeams || 12);
+                            state.matches = sched.matches;
+                            state.totalRounds = sched.totalRounds;
+                            state.matchesPerRound = sched.matchesPerRound;
+                            state.roundByes = sched.roundByes;
+                        }
+                    }
+                }
+            } catch (e) {
+                console.warn('Errore caricamento localStorage:', e);
+            }
+        }
+
+        function saveState() {
+            try {
+                localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+            } catch (e) {
+                console.warn('Errore salvataggio localStorage:', e);
+            }
+        }
+
+        function changeTournamentConfig(newNumTeams, newMaxPoints) {
+            let changedTeams = false;
+            let changedPoints = false;
+
+            if (newNumTeams !== null && newNumTeams !== undefined) {
+                const parsedN = Math.max(6, Math.min(12, parseInt(newNumTeams, 10)));
+                if (parsedN !== state.settings.numTeams) {
+                    state.settings.numTeams = parsedN;
+                    changedTeams = true;
+                }
+            }
+            if (newMaxPoints !== null && newMaxPoints !== undefined) {
+                const parsedP = parseInt(newMaxPoints, 10) || 16;
+                if (parsedP !== state.settings.maxPoints) {
+                    state.settings.maxPoints = parsedP;
+                    changedPoints = true;
+                }
+            }
+
+            if (!state.settings.customName) {
+                state.settings.name = buildDynamicTitle(state.settings.maxPoints, state.settings.numTeams);
+            }
+
+            if (changedTeams) {
+                const sched = generateSchedule(state.settings.numTeams);
+                state.matches = sched.matches;
+                state.totalRounds = sched.totalRounds;
+                state.matchesPerRound = sched.matchesPerRound;
+                state.roundByes = sched.roundByes;
+                const rf = document.getElementById('round-filter');
+                if (rf) {
+                    rf.innerHTML = `<option value="all">Tutti i Turni (1 - ${state.totalRounds})</option>`;
+                    rf.value = 'all';
+                }
+                showToast(`Torneo aggiornato: ${state.settings.numTeams} coppie, ${state.totalRounds} turni!`, '🔄');
+            } else if (changedPoints) {
+                const maxP = state.settings.maxPoints;
+                state.matches.forEach(m => {
+                    if (m.scoreA !== null) {
+                        const clampedA = Math.max(0, Math.min(maxP, Number(m.scoreA)));
+                        m.scoreA = clampedA;
+                        m.scoreB = maxP - clampedA;
+                    }
+                });
+                showToast(`Punteggio competizione impostato a ${maxP} punti (ospiti ricalcolati)!`, '🎯');
+            }
+
+            saveState();
+            renderAll();
+        }
+
+        function getTeamName(id) {
+            const t = state.teams.find(x => x.id === id);
+            return t ? t.name : `Coppia ${id}`;
+        }
+
+        function getHeadToHeadWinner(teamAId, teamBId) {
+            let ptsA = 0, ptsB = 0;
+            let pvA = 0, pvB = 0;
+            state.matches.forEach(m => {
+                if (m.scoreA === null || m.scoreB === null) return;
+                const sA = Number(m.scoreA), sB = Number(m.scoreB);
+                if (m.teamA === teamAId && m.teamB === teamBId) {
+                    pvA += sA; pvB += sB;
+                    if (sA > sB) ptsA += 3; else if (sB > sA) ptsB += 3; else { ptsA += 1; ptsB += 1; }
+                } else if (m.teamA === teamBId && m.teamB === teamAId) {
+                    pvB += sA; pvA += sB;
+                    if (sA > sB) ptsB += 3; else if (sB > sA) ptsA += 3; else { ptsA += 1; ptsB += 1; }
+                }
+            });
+            if (ptsA !== ptsB) return ptsA > ptsB ? teamAId : teamBId;
+            if (pvA !== pvB) return pvA > pvB ? teamAId : teamBId;
+            return null;
+        }
+
+        function ensureCoinFlipState() {
+            if (!state.coinFlips) state.coinFlips = {};
+        }
+
+        function getCoinFlipWinner(idA, idB) {
+            ensureCoinFlipState();
+            const key = [idA, idB].sort((a, b) => a - b).join('-');
+            if (!state.coinFlips[key]) {
+                // Deterministico per coppia finché non viene rilanciato o salvato
+                const seed = (idA * 31 + idB * 17) % 2;
+                state.coinFlips[key] = seed === 0 ? idA : idB;
+            }
+            return state.coinFlips[key];
+        }
+
+        function computeStandings() {
+            const n = state.settings.numTeams || 12;
+            const totalRounds = state.totalRounds;
+            const totalMatches = state.matches.length;
+            const gamesPerTeam = n - 1;
+            const expectedByesPerTeam = n % 2 === 1 ? 1 : 0;
+
+            const activeTeams = state.teams.slice(0, n);
+            const stats = {};
+            activeTeams.forEach(t => {
+                stats[t.id] = {
+                    id: t.id,
+                    name: t.name,
+                    points: 0,
+                    pv: 0,
+                    pp: 0,
+                    quotient: 0,
+                    total: gamesPerTeam,
+                    played: 0,
+                    remaining: gamesPerTeam,
+                    won: 0,
+                    draw: 0,
+                    lost: 0,
+                    rested: 0,
+                    toRest: expectedByesPerTeam,
+                    tieBadge: null // 'SD' | 'MONETA' | null
+                };
+            });
+
+            let currentRound = totalRounds;
+            let completedRounds = 0;
+            for (let r = 1; r <= totalRounds; r++) {
+                const rMatches = state.matches.filter(m => m.round === r);
+                const playedInRound = rMatches.filter(m => m.scoreA !== null && m.scoreB !== null).length;
+                if (rMatches.length > 0 && playedInRound === rMatches.length) {
+                    completedRounds++;
+                } else if (currentRound === totalRounds && playedInRound < rMatches.length) {
+                    currentRound = r;
+                }
+            }
+            if (completedRounds === totalRounds) currentRound = totalRounds;
+
+            if (expectedByesPerTeam > 0) {
+                for (let r = 1; r <= completedRounds; r++) {
+                    const byes = state.roundByes[r] || [];
+                    byes.forEach(id => {
+                        if (stats[id]) {
+                            stats[id].rested++;
+                            stats[id].toRest = Math.max(0, expectedByesPerTeam - stats[id].rested);
+                        }
+                    });
+                }
+            }
+
+            let totalPlayed = 0;
+            state.matches.forEach(m => {
+                if (m.scoreA !== null && m.scoreB !== null && stats[m.teamA] && stats[m.teamB]) {
+                    totalPlayed++;
+                    const a = stats[m.teamA];
+                    const b = stats[m.teamB];
+                    const sA = Number(m.scoreA);
+                    const sB = Number(m.scoreB);
+
+                    a.played++;
+                    b.played++;
+                    a.remaining = Math.max(0, a.total - a.played);
+                    b.remaining = Math.max(0, b.total - b.played);
+
+                    a.pv += sA;
+                    a.pp += sB;
+                    b.pv += sB;
+                    b.pp += sA;
+
+                    if (sA > sB) {
+                        a.won++;
+                        b.lost++;
+                        a.points += 3;
+                    } else if (sB > sA) {
+                        b.won++;
+                        a.lost++;
+                        b.points += 3;
+                    } else {
+                        a.draw++;
+                        b.draw++;
+                        a.points += 1;
+                        b.points += 1;
+                    }
+                }
+            });
+
+            const list = Object.values(stats).map(s => {
+                s.quotient = s.pp > 0 ? (s.pv / s.pp) : (s.pv > 0 ? s.pv : 0);
+                return s;
+            });
+
+            // 1. Punteggio (3/1/0) -> 2. Più PV -> 3. Meno PP -> 4. Scontro diretto (SD) -> 5. Moneta (MONETA)
+            list.sort((a, b) => {
+                if (b.points !== a.points) return b.points - a.points;
+                if (b.pv !== a.pv) return b.pv - a.pv;
+                if (a.pp !== b.pp) return a.pp - b.pp;
+
+                const h2hWinner = getHeadToHeadWinner(a.id, b.id);
+                if (h2hWinner !== null) {
+                    a.tieBadge = (h2hWinner === a.id && !a.tieBadge) ? 'SD' : a.tieBadge;
+                    b.tieBadge = (h2hWinner === b.id && !b.tieBadge) ? 'SD' : b.tieBadge;
+                    return h2hWinner === a.id ? -1 : 1;
+                }
+
+                const coinWinner = getCoinFlipWinner(a.id, b.id);
+                a.tieBadge = 'MONETA';
+                b.tieBadge = 'MONETA';
+                return coinWinner === a.id ? -1 : 1;
+            });
+
+            return { list, totalPlayed, totalMatches, completedRounds, currentRound, totalRounds };
+        }
+
+        function updateValidationList(field, value) {
+            if (!state.settings) return;
+            if (field === 'courts') {
+                state.settings.courts = parseInt(value, 10) || 3;
+            } else {
+                state.settings[field] = String(value);
+            }
+            saveState();
+            renderAll();
+            showToast(`Convalida ${field.toUpperCase()} impostata su: ${value}`, '☑️');
+        }
+
+        function renderAll() {
+            const { list, totalPlayed, totalMatches, completedRounds, currentRound, totalRounds } = computeStandings();
+
+            const hE13 = document.getElementById('header-e13');
+            const hE12 = document.getElementById('header-e12');
+            const hE14 = document.getElementById('header-e14');
+            const hE15 = document.getElementById('header-e15');
+            const hE16 = document.getElementById('header-e16');
+            const hE17 = document.getElementById('header-e17');
+            if (hE13) hE13.value = String(state.settings.numTeams);
+            if (hE12) hE12.value = String(state.settings.maxPoints);
+            if (hE14) hE14.value = String(state.settings.phase || 'RR');
+            if (hE15) hE15.value = String(state.settings.courts || 3);
+            if (hE16) hE16.value = String(state.settings.tieRule || 'STD_5');
+            if (hE17) hE17.value = String(state.settings.dataStatus || 'DRAFT');
+
+            const displayTitle = state.settings.customName || buildDynamicTitle(state.settings.maxPoints, state.settings.numTeams);
+            document.getElementById('header-title').textContent = displayTitle;
+            document.getElementById('badge-date').textContent = state.settings.date;
+            document.getElementById('badge-time').textContent = state.settings.time;
+            document.getElementById('badge-points').textContent = state.settings.maxPoints;
+            document.getElementById('badge-rounds').innerHTML = `<strong class="text-white">${totalRounds}</strong> Turni`;
+            document.getElementById('badge-matches').innerHTML = `<strong class="text-white">${totalMatches}</strong> Match Totali`;
+
+            document.getElementById('kpi-rounds').textContent = `${completedRounds} / ${totalRounds}`;
+            document.getElementById('kpi-matches').textContent = `${totalPlayed} / ${totalMatches}`;
+            document.getElementById('kpi-current-round').textContent = totalPlayed === totalMatches ? 'FINE' : `T ${currentRound}`;
+
+            const pct = totalMatches > 0 ? Math.round((totalPlayed / totalMatches) * 100) : 0;
+            document.getElementById('progress-bar').style.width = `${pct}%`;
+            document.getElementById('progress-pct').textContent = `${pct}%`;
+            document.getElementById('progress-label').textContent =
+                totalPlayed === 0
+                    ? `0 / ${totalMatches} match — Torneo ${state.settings.numTeams} coppie pronto`
+                    : totalPlayed === totalMatches
+                        ? `${totalMatches} / ${totalMatches} match — Torneo completato!`
+                        : `${totalPlayed} / ${totalMatches} match completati — Turno attivo: ${currentRound}`;
+
+            renderTVStandings(list);
+            renderFullStandings(list);
+            renderSidePanel(currentRound, list);
+            renderResultsTab();
+            renderInputTab();
+            renderFinalsTab();
+        }
+
+        function getMedalBadge(pos) {
+            if (pos === 1) return `<span class="inline-flex items-center justify-center w-7 h-7 rounded-lg bg-amber-400 text-slate-950 font-black text-sm shadow">1</span>`;
+            if (pos === 2) return `<span class="inline-flex items-center justify-center w-7 h-7 rounded-lg bg-slate-300 text-slate-950 font-black text-sm shadow">2</span>`;
+            if (pos === 3) return `<span class="inline-flex items-center justify-center w-7 h-7 rounded-lg bg-orange-400 text-slate-950 font-black text-sm shadow">3</span>`;
+            return `<span class="inline-flex items-center justify-center w-7 h-7 rounded-lg bg-slate-800 text-slate-300 font-bold text-sm">${pos}</span>`;
+        }
+
+        function renderTVStandings(list) {
+            const tbody = document.getElementById('tv-standings-body');
+            tbody.innerHTML = list.map((row, idx) => {
+                const pos = idx + 1;
+                const highlight = pos === 1 ? 'podium-1' : pos === 2 ? 'podium-2' : pos === 3 ? 'podium-3' : '';
+                return `
+                    <tr class="rank-row ${highlight} transition">
+                        <td class="py-2.5 px-2 text-center">${getMedalBadge(pos)}</td>
+                        <td class="py-2.5 px-2.5 font-black text-white tv-team uppercase tracking-tight truncate max-w-[360px]">
+                            <span>${escapeHtml(row.name)}</span>
+                            ${row.tieBadge === 'SD' ? '<span class="ml-2 inline-flex items-center px-1.5 py-0.5 rounded text-[10px] font-black bg-sky-500/20 text-sky-300 border border-sky-400/50 align-middle">SD</span>' : ''}
+                            ${row.tieBadge === 'MONETA' ? '<span class="ml-2 inline-flex items-center px-1.5 py-0.5 rounded text-[10px] font-black bg-orange-500/25 text-orange-300 border border-orange-400/60 align-middle">MONETA</span>' : ''}
+                        </td>
+                        <td class="py-2.5 px-2 text-center font-black text-lime-400 tv-pts tabular-nums">${row.points}</td>
+                        <td class="py-2.5 px-1.5 text-center font-bold text-slate-100 tv-cell tabular-nums">${row.pv}</td>
+                        <td class="py-2.5 px-1.5 text-center font-semibold text-slate-400 tv-cell tabular-nums">${row.pp}</td>
+                        <td class="py-2.5 px-2 text-center font-extrabold text-sky-400 tv-cell tabular-nums">${row.quotient.toFixed(2)}</td>
+                        <td class="py-2.5 px-1.5 text-center text-slate-300 tv-cell tabular-nums">${row.played}/${row.remaining}</td>
+                        <td class="py-2.5 px-1.5 text-center font-bold text-emerald-400 tv-cell tabular-nums">${row.won}</td>
+                        <td class="py-2.5 px-1.5 text-center font-bold text-amber-300 tv-cell tabular-nums">${row.draw}</td>
+                        <td class="py-2.5 px-1.5 text-center font-bold text-rose-400 tv-cell tabular-nums">${row.lost}</td>
+                        <td class="py-2.5 px-2 text-center text-slate-400 tv-cell tabular-nums">${row.rested}/${row.toRest}</td>
+                    </tr>
+                `;
+            }).join('');
+        }
+
+        function renderFullStandings(list) {
+            const tbody = document.getElementById('full-standings-body');
+            tbody.innerHTML = list.map((row, idx) => {
+                const pos = idx + 1;
+                return `
+                    <tr class="rank-row hover:bg-slate-800/50 transition">
+                        <td class="py-2.5 px-2.5 text-center">${getMedalBadge(pos)}</td>
+                        <td class="py-2.5 px-3 font-extrabold text-white uppercase">
+                            <span>${escapeHtml(row.name)}</span>
+                            ${row.tieBadge === 'SD' ? '<span class="ml-2 inline-flex items-center px-1.5 py-0.5 rounded text-[10px] font-black bg-sky-500/20 text-sky-300 border border-sky-400/50">SD</span>' : ''}
+                            ${row.tieBadge === 'MONETA' ? '<span class="ml-2 inline-flex items-center px-1.5 py-0.5 rounded text-[10px] font-black bg-orange-500/25 text-orange-300 border border-orange-400/60">MONETA</span>' : ''}
+                        </td>
+                        <td class="py-2.5 px-2 text-center font-black text-lime-400 text-base tabular-nums">${row.points}</td>
+                        <td class="py-2.5 px-2 text-center font-bold text-white tabular-nums">${row.pv}</td>
+                        <td class="py-2.5 px-2 text-center text-slate-400 tabular-nums">${row.pp}</td>
+                        <td class="py-2.5 px-2 text-center font-extrabold text-sky-400 tabular-nums">${row.quotient.toFixed(3)}</td>
+                        <td class="py-2.5 px-2 text-center text-slate-300 tabular-nums">${row.total}</td>
+                        <td class="py-2.5 px-2 text-center text-slate-200 font-bold tabular-nums">${row.played}</td>
+                        <td class="py-2.5 px-2 text-center text-slate-400 tabular-nums">${row.remaining}</td>
+                        <td class="py-2.5 px-2 text-center text-emerald-400 font-bold tabular-nums">${row.won}</td>
+                        <td class="py-2.5 px-2 text-center text-amber-300 font-bold tabular-nums">${row.draw}</td>
+                        <td class="py-2.5 px-2 text-center text-rose-400 font-bold tabular-nums">${row.lost}</td>
+                        <td class="py-2.5 px-2 text-center text-slate-300 tabular-nums">${row.rested}</td>
+                        <td class="py-2.5 px-2 text-center text-slate-400 tabular-nums">${row.toRest}</td>
+                    </tr>
+                `;
+            }).join('');
+        }
+
+        function renderSidePanel(currentRound, list) {
+            document.getElementById('live-round-title').textContent = `In Campo Adesso (Turno ${currentRound})`;
+            const liveMatches = state.matches.filter(m => m.round === currentRound);
+            const liveContainer = document.getElementById('live-courts-container');
+            liveContainer.innerHTML = liveMatches.map(m => {
+                const played = m.scoreA !== null && m.scoreB !== null;
+                return `
+                    <div class="bg-slate-800/90 border border-slate-700 rounded-xl px-2.5 py-2 flex items-center justify-between gap-2">
+                        <span class="px-2 py-0.5 rounded-md bg-lime-400/20 text-lime-300 text-[10px] font-black uppercase shrink-0">C${m.court}</span>
+                        <div class="flex-1 flex items-center justify-between gap-1.5 text-xs sm:text-[13px] font-bold min-w-0">
+                            <span class="text-white truncate text-right flex-1 uppercase">${escapeHtml(getTeamName(m.teamA))}</span>
+                            <span class="px-2.5 py-1 rounded-lg bg-slate-950 text-sky-400 font-black tabular-nums tv-court-score shrink-0 border border-sky-500/40">
+                                ${played ? `${m.scoreA} - ${m.scoreB}` : 'VS'}
+                            </span>
+                            <span class="text-white truncate text-left flex-1 uppercase">${escapeHtml(getTeamName(m.teamB))}</span>
+                        </div>
+                    </div>
+                `;
+            }).join('');
+
+            const restingIds = state.roundByes[currentRound] || [];
+            const resting = restingIds.map(id => state.teams.find(t => t.id === id)).filter(Boolean);
+            document.getElementById('live-resting-container').innerHTML = resting.length > 0
+                ? resting.map(t => `<span class="px-2 py-0.5 rounded-md bg-amber-500/20 border border-amber-500/40 text-[11px] font-bold text-amber-200 uppercase">BYE: ${escapeHtml(t.name)}</span>`).join('')
+                : `<span class="text-[11px] font-semibold text-slate-400">Nessuna coppia in riposo (numero pari: ${state.settings.numTeams})</span>`;
+
+            const nextRound = currentRound < state.totalRounds ? currentRound + 1 : null;
+            const nextTitle = document.getElementById('next-round-title');
+            const nextContainer = document.getElementById('next-courts-container');
+            if (nextRound) {
+                nextTitle.textContent = `Prossimo Turno (Turno ${nextRound})`;
+                const nextMatches = state.matches.filter(m => m.round === nextRound);
+                nextContainer.innerHTML = nextMatches.map(m => `
+                    <div class="bg-slate-800/60 border border-slate-700/60 rounded-xl px-2.5 py-1.5 flex items-center justify-between gap-2 text-xs">
+                        <span class="px-1.5 py-0.5 rounded bg-sky-500/20 text-sky-300 text-[10px] font-black shrink-0">C${m.court}</span>
+                        <div class="flex-1 flex items-center justify-between gap-1 font-semibold min-w-0">
+                            <span class="text-slate-200 truncate text-right flex-1 uppercase">${escapeHtml(getTeamName(m.teamA))}</span>
+                            <span class="text-slate-500 font-black px-1 text-[10px]">vs</span>
+                            <span class="text-slate-200 truncate text-left flex-1 uppercase">${escapeHtml(getTeamName(m.teamB))}</span>
+                        </div>
+                    </div>
+                `).join('');
+            } else {
+                nextTitle.textContent = 'Ultimo Turno del Torneo';
+                nextContainer.innerHTML = `<div class="text-xs text-slate-400 py-2 text-center">Non ci sono altri turni programmati.</div>`;
+            }
+
+            const top5 = [...list].sort((a, b) => b.pv - a.pv).slice(0, 5);
+            const maxPV = Math.max(1, ...top5.map(x => x.pv));
+            document.getElementById('mini-bar-chart').innerHTML = top5.map((t, i) => {
+                const w = t.pv > 0 ? Math.max(8, Math.round((t.pv / maxPV) * 100)) : 2;
+                const barColor = i === 0 ? 'bg-lime-400' : i === 1 ? 'bg-sky-400' : 'bg-indigo-400';
+                return `
+                    <div class="flex items-center gap-2 text-xs">
+                        <span class="w-28 truncate font-bold text-slate-300 uppercase">${escapeHtml(t.name)}</span>
+                        <div class="flex-1 h-4 bg-slate-800 rounded-md overflow-hidden border border-slate-700/50">
+                            <div class="h-full ${barColor} transition-all duration-500 rounded-md" style="width: ${w}%"></div>
+                        </div>
+                        <span class="w-8 text-right font-black text-white tabular-nums">${t.pv}</span>
+                    </div>
+                `;
+            }).join('');
+        }
+
+        function populateRoundFilter() {
+            const select = document.getElementById('round-filter');
+            const expectedCount = state.totalRounds + 1;
+            if (select.options.length === expectedCount) return;
+            const prev = select.value;
+            select.innerHTML = `<option value="all">Tutti i Turni (1 - ${state.totalRounds})</option>`;
+            for (let r = 1; r <= state.totalRounds; r++) {
+                const opt = document.createElement('option');
+                opt.value = r;
+                opt.textContent = `Turno ${r}`;
+                select.appendChild(opt);
+            }
+            if (prev === 'all' || Number(prev) <= state.totalRounds) {
+                select.value = prev;
+            }
+        }
+
+        function renderResultsTab() {
+            populateRoundFilter();
+            const filter = document.getElementById('round-filter').value;
+            const container = document.getElementById('results-list-container');
+            const maxP = state.settings.maxPoints || 16;
+            const roundsToShow = filter === 'all'
+                ? Array.from({ length: state.totalRounds }, (_, i) => i + 1)
+                : [Number(filter)];
+
+            container.innerHTML = roundsToShow.map(r => {
+                const rMatches = state.matches.filter(m => m.round === r);
+                const doneCount = rMatches.filter(m => m.scoreA !== null && m.scoreB !== null).length;
+                const byes = state.roundByes[r] || [];
+                const badgeClass = doneCount === rMatches.length && rMatches.length > 0
+                    ? 'bg-emerald-500/20 text-emerald-300 border-emerald-500/40'
+                    : doneCount > 0
+                        ? 'bg-amber-500/20 text-amber-300 border-amber-500/40'
+                        : 'bg-slate-800 text-slate-400 border-slate-700';
+
+                return `
+                    <div class="bg-slate-800/70 border border-slate-700 rounded-2xl p-3 flex flex-col gap-2">
+                        <div class="flex items-center justify-between border-b border-slate-700/80 pb-1.5">
+                            <div class="flex items-center gap-2 flex-wrap">
+                                <h3 class="text-sm font-black uppercase text-white">Turno ${r}</h3>
+                                ${byes.map(id => `<span class="text-[9px] font-black px-1.5 py-0.5 rounded bg-amber-500/20 text-amber-300 border border-amber-500/30 uppercase">RIPOSO: ${escapeHtml(getTeamName(id))}</span>`).join('')}
+                            </div>
+                            <span class="text-[10px] font-black px-2 py-0.5 rounded-md border ${badgeClass}">${doneCount} / ${rMatches.length}</span>
+                        </div>
+                        ${rMatches.map(m => {
+                            const hasScore = m.scoreA !== null && m.scoreB !== null;
+                            const autoAway = hasScore ? m.scoreB : '-';
+                            return `
+                                <div class="bg-slate-900 border border-slate-700/80 rounded-xl p-2 flex flex-col gap-1.5">
+                                    <div class="flex items-center justify-between text-[10px] font-bold text-slate-400 uppercase">
+                                        <span class="text-sky-400">Campo ${m.court}</span>
+                                        <span>Casa 0–${maxP} → Ospite Auto</span>
+                                    </div>
+                                    <div class="flex items-center gap-1.5">
+                                        <span class="flex-1 text-xs font-bold text-white truncate uppercase text-right" title="Coppia in casa">${escapeHtml(getTeamName(m.teamA))}</span>
+                                        <input type="number" min="0" max="${maxP}" placeholder="-" value="${m.scoreA !== null ? m.scoreA : ''}"
+                                            onchange="updateHomeScore('${m.id}', this.value)"
+                                            title="Inserisci punteggio coppia in casa (0-${maxP})"
+                                            class="w-14 h-8 text-center bg-slate-800 border border-lime-500/70 focus:border-lime-300 rounded-lg text-sm font-black text-lime-400 outline-none tabular-nums">
+                                        <span class="text-slate-500 font-black">:</span>
+                                        <span class="w-14 h-8 inline-flex items-center justify-center bg-slate-950 border border-sky-500/40 rounded-lg text-sm font-black text-sky-400 tabular-nums select-none"
+                                            title="Punteggio ospite calcolato automaticamente">${autoAway}</span>
+                                        <span class="flex-1 text-xs font-bold text-white truncate uppercase text-left" title="Coppia ospite (calcolo automatico)">${escapeHtml(getTeamName(m.teamB))}</span>
+                                        <button type="button" onclick="clearMatchScore('${m.id}')" title="Azzera match"
+                                            class="w-7 h-8 rounded-lg bg-slate-800 hover:bg-rose-600/80 text-slate-400 hover:text-white text-xs font-black transition cursor-pointer ${hasScore ? '' : 'opacity-30 pointer-events-none'}">
+                                            ×
+                                        </button>
+                                    </div>
+                                </div>
+                            `;
+                        }).join('')}
+                    </div>
+                `;
+            }).join('');
+        }
+
+        function updateHomeScore(matchId, rawVal) {
+            const match = state.matches.find(m => m.id === matchId);
+            if (!match) return;
+            const maxP = state.settings.maxPoints || 16;
+
+            if (rawVal === '' || rawVal === null || rawVal === undefined) {
+                match.scoreA = null;
+                match.scoreB = null;
+            } else {
+                const parsed = parseInt(rawVal, 10);
+                if (isNaN(parsed)) {
+                    match.scoreA = null;
+                    match.scoreB = null;
+                } else {
+                    const homeScore = Math.max(0, Math.min(maxP, parsed));
+                    match.scoreA = homeScore;
+                    match.scoreB = maxP - homeScore;
+                }
+            }
+            saveState();
+            renderAll();
+        }
+
+        function clearMatchScore(matchId) {
+            const match = state.matches.find(m => m.id === matchId);
+            if (!match) return;
+            match.scoreA = null;
+            match.scoreB = null;
+            saveState();
+            renderAll();
+        }
+
+        function jumpToCurrentRound() {
+            const { currentRound } = computeStandings();
+            document.getElementById('round-filter').value = String(currentRound);
+            renderResultsTab();
+        }
+
+        function renderInputTab() {
+            document.getElementById('input-name').value = state.settings.customName || buildDynamicTitle(state.settings.maxPoints, state.settings.numTeams);
+            document.getElementById('input-date').value = state.settings.date;
+            document.getElementById('input-time').value = state.settings.time;
+            document.getElementById('input-maxpoints').value = String(state.settings.maxPoints);
+            document.getElementById('input-numteams').value = String(state.settings.numTeams);
+            document.getElementById('active-teams-count').textContent = state.settings.numTeams;
+
+            const grid = document.getElementById('teams-editor-grid');
+            grid.innerHTML = state.teams.map(t => {
+                const isActive = t.id <= state.settings.numTeams;
+                return `
+                    <div class="flex items-center gap-2 rounded-xl px-3 py-2 border transition ${isActive ? 'bg-slate-900 border-lime-500/40' : 'bg-slate-950/40 border-slate-800 opacity-55'}">
+                        <span class="w-8 h-8 rounded-lg font-black text-xs flex items-center justify-center shrink-0 ${isActive ? 'bg-lime-500/20 text-lime-400' : 'bg-slate-800 text-slate-500'}">C${t.id}</span>
+                        <input type="text" data-team-id="${t.id}" value="${escapeHtml(t.name)}"
+                            class="team-name-input flex-1 bg-transparent text-sm font-bold text-white outline-none focus:text-lime-300">
+                        <span class="text-[9px] font-black uppercase px-1.5 py-0.5 rounded ${isActive ? 'bg-emerald-500/20 text-emerald-300' : 'bg-slate-800 text-slate-500'}">
+                            ${isActive ? 'Attiva' : 'Off'}
+                        </span>
+                    </div>
+                `;
+            }).join('');
+        }
+
+        function saveInputSettings() {
+            const rawName = document.getElementById('input-name').value.trim();
+            const defaultDynamic = buildDynamicTitle(state.settings.maxPoints, state.settings.numTeams);
+            state.settings.customName = (rawName && rawName !== defaultDynamic) ? rawName : '';
+            state.settings.name = state.settings.customName || defaultDynamic;
+            state.settings.date = document.getElementById('input-date').value.trim() || DEFAULT_SETTINGS.date;
+            state.settings.time = document.getElementById('input-time').value.trim() || DEFAULT_SETTINGS.time;
+
+            document.querySelectorAll('.team-name-input').forEach(inp => {
+                const id = Number(inp.getAttribute('data-team-id'));
+                const team = state.teams.find(t => t.id === id);
+                if (team) {
+                    team.name = inp.value.trim() || `Coppia ${id}`;
+                }
+            });
+
+            saveState();
+            renderAll();
+            showToast('Dati e coppie salvati con successo!');
+        }
+
+        function isQualifyingClosed() {
+            const { totalPlayed, totalMatches } = computeStandings();
+            const phase = state.settings && state.settings.phase;
+            return phase === 'CLOSED' || phase === 'SF' || phase === 'F' || (totalMatches > 0 && totalPlayed === totalMatches);
+        }
+
+        function sanitizeSetGames(val) {
+            if (val === '' || val === null || val === undefined) return null;
+            const parsed = parseInt(val, 10);
+            if (isNaN(parsed)) return null;
+            return Math.max(0, Math.min(7, parsed));
+        }
+
+        function validateSetScore(a, b) {
+            if (a === null || b === null) return { valid: false, label: 'Set a 6 • TB 7' };
+            if (a > 7 || b > 7) return { valid: false, label: 'Max 7 game' };
+            if (a === 7 && b === 7) return { valid: false, label: 'TB max 7-6' };
+            if ((a === 7 && (b === 5 || b === 6)) || (b === 7 && (a === 5 || a === 6))) {
+                return { valid: true, label: 'Tie-break' };
+            }
+            if ((a === 6 && b <= 4) || (b === 6 && a <= 4)) {
+                return { valid: true, label: 'Set chiuso' };
+            }
+            return { valid: false, label: 'In corso / Verifica' };
+        }
+
+        function ensureFinalsState() {
+            if (!state.finals) {
+                state.finals = {
+                    sf1: { teamA: null, teamB: null, scoreA: null, scoreB: null },
+                    sf2: { teamA: null, teamB: null, scoreA: null, scoreB: null },
+                    f3:  { teamA: null, teamB: null, scoreA: null, scoreB: null },
+                    f1:  { teamA: null, teamB: null, scoreA: null, scoreB: null }
+                };
+            }
+        }
+
+        function getMatchWinnerLoser(m) {
+            if (!m || m.teamA == null || m.teamB == null || m.scoreA == null || m.scoreB == null) {
+                return { winner: null, loser: null };
+            }
+            const chk = validateSetScore(m.scoreA, m.scoreB);
+            if (!chk.valid && !(m.scoreA !== m.scoreB && Math.max(m.scoreA, m.scoreB) >= 6)) {
+                return { winner: null, loser: null };
+            }
+            if (m.scoreA > m.scoreB) return { winner: m.teamA, loser: m.teamB };
+            if (m.scoreB > m.scoreA) return { winner: m.teamB, loser: m.teamA };
+            return { winner: null, loser: null };
+        }
+
+        function setPhaseClosedAndSync() {
+            state.settings.phase = 'CLOSED';
+            syncFinalistsFromStandings();
+            renderAll();
+            showToast('Qualifica chiusa: nomi semifinaliste sbloccati e Top 4 agganciate!', '🔒');
+        }
+
+        function syncFinalistsFromStandings() {
+            ensureFinalsState();
+            const { list } = computeStandings();
+            if (list.length >= 4) {
+                state.finals.sf1.teamA = list[0].id;
+                state.finals.sf1.teamB = list[3].id;
+                state.finals.sf2.teamA = list[1].id;
+                state.finals.sf2.teamB = list[2].id;
+            }
+            recomputeFinalsBracket();
+            saveState();
+            renderFinalsTab();
+            showToast('Semifinali aggiornate con le Top 4 della classifica (1°v4°, 2°v3°)!', '🥇');
+        }
+
+        function recomputeFinalsBracket() {
+            ensureFinalsState();
+            const w1 = getMatchWinnerLoser(state.finals.sf1);
+            const w2 = getMatchWinnerLoser(state.finals.sf2);
+            state.finals.f1.teamA = w1.winner;
+            state.finals.f1.teamB = w2.winner;
+            state.finals.f3.teamA = w1.loser;
+            state.finals.f3.teamB = w2.loser;
+        }
+
+        function updateFinalMatch(key, side, rawVal) {
+            ensureFinalsState();
+            const m = state.finals[key];
+            if (!m) return;
+            const clean = sanitizeSetGames(rawVal);
+            if (rawVal !== '' && clean !== parseInt(rawVal, 10)) {
+                showToast('Punteggio limitato tra 0 e 7 game (tie-break a 7).', '⚠️');
+            }
+            if (side === 'a') m.scoreA = clean;
+            else m.scoreB = clean;
+
+            recomputeFinalsBracket();
+            saveState();
+            renderFinalsTab();
+        }
+
+        function resetFinals() {
+            state.finals = {
+                sf1: { teamA: null, teamB: null, scoreA: null, scoreB: null },
+                sf2: { teamA: null, teamB: null, scoreA: null, scoreB: null },
+                f3:  { teamA: null, teamB: null, scoreA: null, scoreB: null },
+                f1:  { teamA: null, teamB: null, scoreA: null, scoreB: null }
+            };
+            saveState();
+            renderFinalsTab();
+            showToast('Fase finale azzerata.', '↺');
+        }
+
+        function renderFinalsTab() {
+            ensureFinalsState();
+            const f = state.finals;
+            const unlocked = isQualifyingClosed();
+            const banner = document.getElementById('finals-lock-banner');
+            if (banner) {
+                if (unlocked) {
+                    banner.className = 'ml-2 inline-flex items-center px-2 py-0.5 rounded bg-emerald-500/20 text-emerald-300 border border-emerald-500/40 font-bold';
+                    banner.textContent = 'Qualifica chiusa: nomi semifinaliste visibili';
+                } else {
+                    banner.className = 'ml-2 inline-flex items-center px-2 py-0.5 rounded bg-amber-500/20 text-amber-300 border border-amber-500/40 font-bold';
+                    banner.textContent = 'Qualifica in corso: nomi semifinaliste nascosti';
+                }
+            }
+
+            const nameOr = (id, fallback) => (unlocked && id) ? getTeamName(id) : fallback;
+
+            document.getElementById('sf1-a-name').textContent = nameOr(f.sf1.teamA, '1° (Nascosto)');
+            document.getElementById('sf1-b-name').textContent = nameOr(f.sf1.teamB, '4° (Nascosto)');
+            document.getElementById('sf2-a-name').textContent = nameOr(f.sf2.teamA, '2° (Nascosto)');
+            document.getElementById('sf2-b-name').textContent = nameOr(f.sf2.teamB, '3° (Nascosto)');
+
+            document.getElementById('f1-a-name').textContent = nameOr(f.f1.teamA, 'Vincente Semifinale A');
+            document.getElementById('f1-b-name').textContent = nameOr(f.f1.teamB, 'Vincente Semifinale B');
+            document.getElementById('f3-a-name').textContent = nameOr(f.f3.teamA, 'Perdente Semifinale A');
+            document.getElementById('f3-b-name').textContent = nameOr(f.f3.teamB, 'Perdente Semifinale B');
+
+            const setVal = (id, v) => {
+                const el = document.getElementById(id);
+                if (el && document.activeElement !== el) el.value = v === null || v === undefined ? '' : String(v);
+            };
+            setVal('sf1-a-score', f.sf1.scoreA);
+            setVal('sf1-b-score', f.sf1.scoreB);
+            setVal('sf2-a-score', f.sf2.scoreA);
+            setVal('sf2-b-score', f.sf2.scoreB);
+            setVal('f3-a-score', f.f3.scoreA);
+            setVal('f3-b-score', f.f3.scoreB);
+            setVal('f1-a-score', f.f1.scoreA);
+            setVal('f1-b-score', f.f1.scoreB);
+
+            const st1 = validateSetScore(f.sf1.scoreA, f.sf1.scoreB);
+            const st2 = validateSetScore(f.sf2.scoreA, f.sf2.scoreB);
+            const st3 = validateSetScore(f.f3.scoreA, f.f3.scoreB);
+            const stF = validateSetScore(f.f1.scoreA, f.f1.scoreB);
+            document.getElementById('sf1-status').textContent = `Campo 1 • ${st1.label}`;
+            document.getElementById('sf2-status').textContent = `Campo 2 • ${st2.label}`;
+            document.getElementById('f3-status').textContent = `3°/4° • ${st3.label}`;
+            document.getElementById('f1-status').textContent = `Finale • ${stF.label}`;
+
+            const champ = getMatchWinnerLoser(f.f1).winner;
+            document.getElementById('champion-name').textContent = (unlocked && champ) ? `🏆 ${getTeamName(champ)}` : 'Da assegnare';
+        }
+
+        function switchTab(tab) {
+            const views = ['dashboard', 'classifica', 'risultati', 'input', 'finali'];
+            views.forEach(v => {
+                document.getElementById(`view-${v}`).classList.toggle('hidden', v !== tab);
+                const btn = document.getElementById(`tab-${v}`);
+                btn.className = v === tab
+                    ? 'tab-active px-3.5 py-1.5 rounded-xl text-xs sm:text-sm transition cursor-pointer flex items-center gap-1.5'
+                    : 'tab-inactive px-3.5 py-1.5 rounded-xl text-xs sm:text-sm transition cursor-pointer flex items-center gap-1.5';
+            });
+            if (tab === 'finali') renderFinalsTab();
+        }
+
+        function toggleFullscreen() {
+            if (!document.fullscreenElement) {
+                document.documentElement.requestFullscreen().catch(() => {
+                    showToast('Premi F11 per attivare lo schermo intero', 'ℹ️');
+                });
+            } else {
+                document.exitFullscreen();
+            }
+        }
+
+        function simulateDemo() {
+            const maxP = state.settings.maxPoints || 16;
+            const simUntilRound = Math.max(1, Math.floor(state.totalRounds * 0.65));
+            state.matches.forEach(m => {
+                if (m.round <= simUntilRound) {
+                    const a = Math.floor(Math.random() * (maxP + 1));
+                    m.scoreA = a;
+                    m.scoreB = maxP - a;
+                } else {
+                    m.scoreA = null;
+                    m.scoreB = null;
+                }
+            });
+            saveState();
+            renderAll();
+            showToast(`Dati Demo simulati per ${state.settings.numTeams} coppie (primi ${simUntilRound} turni)!`, '⚡');
+        }
+
+        function confirmReset() {
+            document.getElementById('confirm-modal').classList.remove('hidden');
+        }
+        function closeConfirmModal() {
+            document.getElementById('confirm-modal').classList.add('hidden');
+        }
+        function executeReset() {
+            state.matches.forEach(m => { m.scoreA = null; m.scoreB = null; });
+            saveState();
+            renderAll();
+            closeConfirmModal();
+            showToast('Tutti i risultati sono stati azzerati.', '↺');
+        }
+
+        function showToast(msg, icon = '✅') {
+            const toast = document.getElementById('toast');
+            document.getElementById('toast-msg').textContent = msg;
+            document.getElementById('toast-icon').textContent = icon;
+            toast.classList.remove('hidden');
+            clearTimeout(window._toastTimer);
+            window._toastTimer = setTimeout(() => toast.classList.add('hidden'), 2800);
+        }
+
+        function escapeHtml(str) {
+            return String(str)
+                .replace(/&/g, '&amp;')
+                .replace(/</g, '&lt;')
+                .replace(/>/g, '&gt;')
+                .replace(/"/g, '&quot;');
+        }
+
+        const channel = ('BroadcastChannel' in window) ? new BroadcastChannel('padel_tour_tv_sync') : null;
+
+        function broadcastUpdate() {
+            if (channel) {
+                channel.postMessage({ type: 'state_updated', ts: Date.now() });
+            }
+            const el = document.getElementById('sync-status');
+            if (el) {
+                el.textContent = '● Sincronizzato';
+                clearTimeout(window._syncTimer);
+                window._syncTimer = setTimeout(() => {
+                    el.textContent = '● Sync PC/TV Attivo';
+                }, 1500);
+            }
+        }
+
+        const _origSaveState = saveState;
+        saveState = function () {
+            _origSaveState();
+            broadcastUpdate();
+        };
+
+        function toggleTvMode() {
+            document.body.classList.toggle('tv-mode');
+            const active = document.body.classList.contains('tv-mode');
+            showToast(active ? 'Modalità TV Clean attivata (premi T per uscire)' : 'Modalità Controllo PC riattivata', '📡');
+        }
+
+        function exportTournamentJson() {
+            const blob = new Blob([JSON.stringify(state, null, 2)], { type: 'application/json' });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = `padel-tour-${state.settings.date.replace(/\//g, '-')}.json`;
+            a.click();
+            URL.revokeObjectURL(url);
+            showToast('Backup JSON esportato!', '⬇');
+        }
+
+        function importTournamentJson(event) {
+            const file = event.target.files && event.target.files[0];
+            if (!file) return;
+            const reader = new FileReader();
+            reader.onload = function (e) {
+                try {
+                    const parsed = JSON.parse(e.target.result);
+                    if (parsed && parsed.settings && parsed.teams && parsed.matches) {
+                        state = parsed;
+                        saveState();
+                        renderAll();
+                        showToast('Backup JSON importato e sincronizzato!', '⬆');
+                    } else {
+                        showToast('File JSON non valido per Padel Tour.', '⚠️');
+                    }
+                } catch (err) {
+                    showToast('Errore lettura file JSON.', '⚠️');
+                }
+            };
+            reader.readAsText(file);
+            event.target.value = '';
+        }
+
+        function updateClock() {
+            const el = document.getElementById('kpi-clock');
+            if (!el) return;
+            const now = new Date();
+            el.textContent = now.toLocaleTimeString('it-IT', { hour12: false });
+        }
+
+        window.addEventListener('storage', (e) => {
+            if (e.key === STORAGE_KEY) {
+                loadState();
+                renderAll();
+            }
+        });
+
+        if (channel) {
+            channel.onmessage = (msg) => {
+                if (msg.data && msg.data.type === 'state_updated') {
+                    loadState();
+                    renderAll();
+                }
+            };
+        }
+
+        document.addEventListener('keydown', (e) => {
+            if (['INPUT', 'TEXTAREA', 'SELECT'].includes(document.activeElement.tagName)) return;
+            const k = e.key.toLowerCase();
+            if (k === 'f') toggleFullscreen();
+            else if (k === 't') toggleTvMode();
+            else if (k === '1') switchTab('dashboard');
+            else if (k === '2') switchTab('classifica');
+            else if (k === '3') switchTab('risultati');
+            else if (k === '4') switchTab('input');
+            else if (k === '5') switchTab('finali');
+        });
+
+        window.onload = function () {
+            loadState();
+            renderAll();
+            updateClock();
+            setInterval(updateClock, 1000);
+        };
+    </script>
+</body>
+</html>
+dashboard_padel_tour_tv_65_5.html
+Visualizzazione di dashboard_padel_tour_tv_65_5.html.
